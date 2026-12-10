@@ -43,7 +43,7 @@ javac -encoding UTF-8 -d out (Get-ChildItem -Recurse src -Filter *.java).FullNam
 java -Dstdout.encoding=UTF-8 -cp out br.udesc.ceavi.ppr.rangoja.Main
 ```
 
-A classe `Main` monta as dependências e executa um **roteiro de demonstração** (`RoteiroDemonstracao`) que passa por todos os requisitos e padrões da entrega, incluindo os casos de erro.
+A classe `Main` monta as dependências e executa um **roteiro de demonstração** (`RoteiroDemonstracao`) que passa por todos os requisitos e padrões da entrega, incluindo os casos de erro. Ao iniciar, escolha **1** para rodar tudo de uma vez ou **2** para avançar seção por seção com Enter. Cada seção mostra no título o padrão demonstrado e a classe onde ele está no código.
 
 ## Funcionalidades (E1)
 
@@ -73,6 +73,7 @@ Todos os valores usam `BigDecimal` com 2 casas e arredondamento `HALF_EVEN` (cla
 
 - [`docs/padroes.md`](docs/padroes.md): cada padrão com problema, participantes, diagrama, alternativa descartada, e a discussão sobre os riscos do Singleton.
 - [`docs/diagrama-classes.md`](docs/diagrama-classes.md): diagrama de classes geral (Mermaid).
+- [`docs/solid.md`](docs/solid.md): princípios SOLID materializados no código, com exemplos.
 
 ## Estrutura
 

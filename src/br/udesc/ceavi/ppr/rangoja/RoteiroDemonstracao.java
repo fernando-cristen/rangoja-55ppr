@@ -27,6 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Roteiro de demonstração da Entrega 1: exercita RF01 a RF05 e os padrões Singleton,
  * Factory Method e Abstract Factory. Todas as dependências chegam pelo construtor.
+ *
+ * <p>Cada seção mostra no título o padrão e onde ver o código. {@code pausaEntreSecoes} é executado
+ * entre uma seção e outra (no modo passo a passo, espera o Enter), útil na apresentação.</p>
  */
 public class RoteiroDemonstracao {
 
@@ -37,11 +40,13 @@ public class RoteiroDemonstracao {
     private final CriadorPedido criadorBalcao;
     private final CriadorPedido criadorTelefone;
     private final List<FabricaPagamento> provedores;
+    private final Runnable pausaEntreSecoes;
+    private int secoesExibidas;
 
     public RoteiroDemonstracao(ConfiguracaoPlataforma configuracao, GeradorIdPedido geradorId,
                                CatalogoRestaurantes catalogo, CriadorPedido criadorAplicativo,
                                CriadorPedido criadorBalcao, CriadorPedido criadorTelefone,
-                               List<FabricaPagamento> provedores) {
+                               List<FabricaPagamento> provedores, Runnable pausaEntreSecoes) {
         this.configuracao = configuracao;
         this.geradorId = geradorId;
         this.catalogo = catalogo;
@@ -49,10 +54,11 @@ public class RoteiroDemonstracao {
         this.criadorBalcao = criadorBalcao;
         this.criadorTelefone = criadorTelefone;
         this.provedores = provedores;
+        this.pausaEntreSecoes = pausaEntreSecoes;
     }
 
     public void executar() {
-        titulo("RangoJá — Entrega 1 (padrões criacionais)");
+        titulo("RangoJá — Entrega 1 (padrões criacionais)", "Main.java (ponto de composição)");
         System.out.println("Configuração inicial: " + configuracao);
 
         cadastrarRestaurantes();
@@ -63,12 +69,12 @@ public class RoteiroDemonstracao {
         demonstrarConfiguracaoGlobal();
         demonstrarSingletonsEntreThreads();
 
-        titulo("Fim da demonstração");
+        titulo("Fim da demonstração", null);
     }
 
     // ---------------------------------------------------------------- RF01
     private void cadastrarRestaurantes() {
-        titulo("RF01 — Cadastro de restaurantes e itens de cardápio");
+        titulo("RF01 — Cadastro de restaurantes e itens de cardápio", "catalogo/CatalogoRestaurantes, dominio/");
 
         Restaurante lancheria = catalogo.cadastrarRestaurante("Lancheria do Vale", "Rua Dr. Getúlio Vargas, 120 — Ibirama");
         catalogo.cadastrarItem(lancheria, "X-Salada", "Pão, hambúrguer 150 g, queijo, alface e tomate",
@@ -107,7 +113,7 @@ public class RoteiroDemonstracao {
 
     // ---------------------------------------------------------- RF02 + RF04
     private List<Pedido> criarPedidosPorCanal() {
-        titulo("RF02 + RF04 — Pedidos por canal de venda (Factory Method)");
+        titulo("RF02 + RF04 — Pedidos por canal de venda [FACTORY METHOD]", "pedido/canal/CriadorPedido.criarPedido -> instanciarPedido");
         Restaurante lancheria = restaurante("Lancheria do Vale");
         Restaurante cantina = restaurante("Cantina Bella Ibirama");
         Restaurante confeitaria = restaurante("Doce Alto Vale");
@@ -142,7 +148,7 @@ public class RoteiroDemonstracao {
     }
 
     private void demonstrarRegrasDosCanais() {
-        titulo("RF04 — Regras de cada canal");
+        titulo("RF04 — Regras de cada canal [FACTORY METHOD]", "validar() em CriadorPedidoComEntrega, CriadorPedidoTelefone, CriadorPedidoBalcao");
         Restaurante lancheria = restaurante("Lancheria do Vale");
         Restaurante cantina = restaurante("Cantina Bella Ibirama");
         Cliente cliente = new Cliente("Carla Weber", "", "");
@@ -165,7 +171,7 @@ public class RoteiroDemonstracao {
 
     // ---------------------------------------------------------------- RF05
     private void pagarPedidos(List<Pedido> pedidos) {
-        titulo("RF05 — Pagamento por provedores (Abstract Factory)");
+        titulo("RF05 — Pagamento por provedores [ABSTRACT FACTORY]", "pagamento/ServicoPagamento.pagar, pagamento/FabricaPagamento");
         FabricaPagamento pagFacil = provedores.get(0);
         FabricaPagamento bancoDoVale = provedores.get(1);
 
@@ -201,7 +207,7 @@ public class RoteiroDemonstracao {
     }
 
     private void demonstrarFamiliasIncompativeis(Pedido pedido) {
-        titulo("RF05 — Por que famílias? Misturar provedores é bloqueado");
+        titulo("RF05 — Por que famílias? Misturar provedores é bloqueado [ABSTRACT FACTORY]", "pagamento/CompatibilidadeProvedor");
         FabricaPagamento pagFacil = provedores.get(0);
         FabricaPagamento bancoDoVale = provedores.get(1);
         tentar("Processador do Banco do Vale com análise do PagFácil", () -> {
@@ -218,7 +224,7 @@ public class RoteiroDemonstracao {
 
     // ---------------------------------------------------------------- RF03
     private void demonstrarConfiguracaoGlobal() {
-        titulo("RF03 — Configuração global (Singleton)");
+        titulo("RF03 — Configuração global [SINGLETON]", "config/ConfiguracaoPlataforma (inicialização ansiosa)");
         System.out.println("Antes : " + configuracao);
         configuracao.setTaxaServicoPercentual(new BigDecimal("8"));
         configuracao.setRaioMaximoEntregaKm(new BigDecimal("15"));
@@ -237,7 +243,7 @@ public class RoteiroDemonstracao {
     }
 
     private void demonstrarSingletonsEntreThreads() {
-        titulo("RF03 — Gerador de identificadores com várias threads");
+        titulo("RF03 — Gerador de identificadores com várias threads [SINGLETON]", "config/GeradorIdPedido (getInstance synchronized + AtomicLong)");
         Set<String> ids = ConcurrentHashMap.newKeySet();
         Set<GeradorIdPedido> instancias = ConcurrentHashMap.newKeySet();
         int threads = 8;
@@ -287,10 +293,16 @@ public class RoteiroDemonstracao {
         }
     }
 
-    private static void titulo(String texto) {
+    private void titulo(String texto, String ondeVerNoCodigo) {
+        if (secoesExibidas++ > 0) {
+            pausaEntreSecoes.run();
+        }
         System.out.println();
         System.out.println("=".repeat(78));
         System.out.println(" " + texto);
+        if (ondeVerNoCodigo != null) {
+            System.out.println(" Código: " + ondeVerNoCodigo);
+        }
         System.out.println("=".repeat(78));
     }
 }

@@ -11,6 +11,7 @@ import br.udesc.ceavi.ppr.rangoja.pedido.canal.CriadorPedidoBalcao;
 import br.udesc.ceavi.ppr.rangoja.pedido.canal.CriadorPedidoTelefone;
 
 import java.util.List;
+import java.util.Scanner;
 
 /**
  * Ponto de entrada e ÚNICO ponto de composição da aplicação.
@@ -33,7 +34,23 @@ public class Main {
 
         List<FabricaPagamento> provedores = List.of(new PagFacilFactory(), new BancoDoValeFactory());
 
+        Scanner entrada = new Scanner(System.in);
+        System.out.println("RangoJá — Entrega 1");
+        System.out.println("  1. Demonstração completa");
+        System.out.println("  2. Demonstração passo a passo (Enter para avançar cada seção)");
+        System.out.print("Escolha [1]: ");
+        boolean passoAPasso = entrada.hasNextLine() && entrada.nextLine().trim().equals("2");
+
+        Runnable pausa = passoAPasso
+                ? () -> {
+                    System.out.print("\n[Enter para continuar] ");
+                    if (entrada.hasNextLine()) {
+                        entrada.nextLine();
+                    }
+                }
+                : () -> { };
+
         new RoteiroDemonstracao(configuracao, geradorId, catalogo,
-                criadorAplicativo, criadorBalcao, criadorTelefone, provedores).executar();
+                criadorAplicativo, criadorBalcao, criadorTelefone, provedores, pausa).executar();
     }
 }
